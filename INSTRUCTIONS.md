@@ -1,7 +1,7 @@
 # Maintaining this profile
 
 - **Text:** edit `README.md`.
-- **Banner and toolbox:** edit `assets/src/build.py` (names of tools are in `LEFT` and `RIGHT`), then rebuild:
+- **Graphics:** edit `assets/src/build.py` (tools: `LEFT` and `RIGHT`; project cards: `cards()`; timeline: `route()`), then rebuild:
 
   ```bash
   pip install fonttools brotli

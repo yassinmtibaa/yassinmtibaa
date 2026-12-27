@@ -1,45 +1,40 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-  <img src="assets/hero-light.svg" width="100%" alt="Yassine Mtibaa. Robots that know where they are. An animated map of a LiDAR SLAM trajectory being driven.">
-</picture>
+<img src="assets/hero.svg" width="100%" alt="Yassine Mtibaa. Robots that know where they are. A car drives a real SLAM trajectory through a 3D point-cloud city, lighting it up as it scans.">
 
-<sub>The map is real output: KITTI sequence 05, estimated by KISS-SLAM with my rotation weighting. Rings mark streets the car returns to.</sub>
+<sub>The route is real: KITTI sequence 05, estimated by KISS-SLAM with my rotation weighting. The buildings are generated for the scene.</sub>
 
-I'm a Computer Systems Engineering student at MedTech, South Mediterranean University in Tunis, graduating in 2027. I work on **LiDAR SLAM** as a research assistant, and I build the hardware side too: **embedded firmware, PCBs and vehicle electronics**.
+I'm a Computer Systems Engineering student at MedTech in Tunis. I research **LiDAR SLAM** and build the hardware side too: **firmware, PCBs and vehicle electronics**.
 
-**I'm looking for a capstone placement starting January or February 2027**, in robotics and SLAM, embedded systems and FPGA, automotive electronics, or embedded AI.
+**Looking for a capstone placement from January or February 2027** in robotics and SLAM, embedded systems and FPGA, automotive electronics, or embedded AI.
 
-[Email](mailto:yassinemtibaa753@gmail.com) &nbsp;·&nbsp; [LinkedIn](https://www.linkedin.com/in/yassin-mtibaa-992807252/)
+<a href="mailto:yassinemtibaa753@gmail.com"><img src="assets/btn-email.svg" height="42" alt="Email me"></a>&nbsp;
+<a href="https://www.linkedin.com/in/yassin-mtibaa-992807252/"><img src="assets/btn-linkedin.svg" height="42" alt="LinkedIn"></a>
 
-## Research: when correct loop closures make a map worse
+<img src="assets/route.svg" width="100%" alt="My route. 2022: started at MedTech. 2024: STM32 door sensor. 2025: landmine robot, then joined LiDAR SLAM research. 2026: loop closure results. 2027: graduation.">
 
-KISS-SLAM treats one radian of rotation error as if it cost the same as one metre of position error. Even accurate loop closures then bend the path locally. Weighting rotation by 10³ removes most of that damage on the affected sequences:
+## Research: correct loop closures can make a map worse
 
-| KITTI sequence | Default error (ATE) | Weighted error (ATE) | Change |
-|---|---:|---:|---:|
-| 05, used for tuning | 0.661 m | **0.364 m** | −45% |
-| 08, held out for testing | 2.524 m | **2.126 m** | −16% |
+KISS-SLAM prices one radian of rotation like one metre of position, so even accurate loop closures bend the path. Weighting rotation by 10³ removes most of that damage where it occurs:
 
-Sequences 06 and 07 barely changed. I wrote down each hypothesis before its run, and the repo records the ones that failed.
+<a href="https://github.com/yassinmtibaa/lidar-loop-closure-weighting"><img src="assets/result.svg" width="100%" alt="Absolute trajectory error, default versus weighted. KITTI 05, used for tuning: 0.661 to 0.364 metres, 45% less. KITTI 08, held-out test: 2.524 to 2.126 metres, 16% less."></a>
 
-**[Code, report and full results →](https://github.com/yassinmtibaa/lidar-loop-closure-weighting)**
+Sequences 06 and 07 barely changed. **[Code, report and every result, including the failed hypotheses →](https://github.com/yassinmtibaa/lidar-loop-closure-weighting)**
 
 ## Things I've built
 
-| Project | What it does |
-|---|---|
-| **[Nabta](https://github.com/Ahmed-Hammoda/nabta)**<br>team project | A smart pot that waters spearmint using fixed rules, while a small offline language model explains each decision.<br><sub>Raspberry Pi 4, Ollama, React Native</sub> |
-| **[Cross-network intrusion detection](https://github.com/Ahmed-Hammoda/cross-network-intrusion-analysis)**<br>team project | Tests whether an attack detector still works on networks it has never seen. I handled the CICIoT2023 smart-device data.<br><sub>Python, random forests</sub> |
-| **[Landmine detection robot](https://github.com/yassinmtibaa/ISS396-Junior-Project)**<br>junior project | Drives itself or by app, senses buried metal, and texts the GPS position to an operator.<br><sub>ESP32, GPS, GSM, custom PCB</sub> |
-| **[Door and window sensor](https://github.com/yassinmtibaa/Magnetic-Door-Window-Sensor)** | Sounds a buzzer and updates an LCD when a door or window opens.<br><sub>STM32F0, C</sub> |
-| **[Minesweeper AI](https://github.com/yassinmtibaa/landmine)** | Plays by logical inference, and falls back to probability when it has to guess.<br><sub>Python, pygame</sub> |
+<p align="center">
+<a href="https://github.com/Ahmed-Hammoda/nabta"><img src="assets/card-nabta.svg" width="49%" alt="Nabta: a smart pot that waters itself and explains why, offline. Team project."></a>
+<a href="https://github.com/Ahmed-Hammoda/cross-network-intrusion-analysis"><img src="assets/card-intrusion.svg" width="49%" alt="Intrusion detection: does an attack detector work on networks it has never seen? Team project."></a>
+<a href="https://github.com/yassinmtibaa/ISS396-Junior-Project"><img src="assets/card-landmine.svg" width="49%" alt="Landmine robot: finds buried metal, then texts the GPS position to an operator."></a>
+<a href="https://github.com/yassinmtibaa/landmine"><img src="assets/card-minesweeper.svg" width="49%" alt="Minesweeper AI: solves the board with logic, guesses by probability."></a>
+<a href="https://github.com/yassinmtibaa/Magnetic-Door-Window-Sensor"><img src="assets/card-door.svg" width="49%" alt="Door sensor: buzzer, LED and LCD alarm on an STM32 microcontroller."></a>
+<a href="https://github.com/yassinmtibaa/Project_TCP"><img src="assets/card-quiz.svg" width="49%" alt="TCP quiz game: real-time multiplayer trivia on raw Python sockets."></a>
+</p>
+
+<sub>Click a card to open its code. Nabta and intrusion detection are team projects; on the second I handled the CICIoT2023 smart-device data.</sub>
 
 ## Toolbox
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/toolbox-dark.svg">
-  <img src="assets/toolbox-light.svg" width="100%" alt="My tools drawn as the pins of a microcontroller. Hardware side: STM32, ESP32, Raspberry Pi, KiCad, CAN bus, VHDL, C and C++. Software side: ROS 2, KISS-SLAM, GTSAM, Gazebo, Python, MATLAB, Linux.">
-</picture>
+<img src="assets/toolbox.svg" width="100%" alt="My tools drawn as the pins of a microcontroller. Hardware: STM32, ESP32, Raspberry Pi, KiCad, CAN bus, VHDL, C and C++. Software: ROS 2, KISS-SLAM, GTSAM, Gazebo, Python, MATLAB, Linux.">
 
 ## This year on GitHub
 
