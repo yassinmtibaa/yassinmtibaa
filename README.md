@@ -1,97 +1,49 @@
-<img align="right" src="https://visitor-badge.laobi.icu/badge?page_id=yassinmtibaa.yassinmtibaa" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <img src="assets/hero-light.svg" width="100%" alt="Yassine Mtibaa. Robots that know where they are. An animated map of a LiDAR SLAM trajectory being driven.">
+</picture>
 
-<h1 align="center">
-<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.herokuapp.com?font=Jersey+10&size=40&duration=1000&pause=1200&color=ABF752&center=true&vCenter=true&multiline=true&width=435&height=102&lines=Hi+There!;I+am+Yassin+Mtibaa!" alt="Typing SVG" /></a>
-</h1>
+<sub>The map is real output: KITTI sequence 05, estimated by KISS-SLAM with my rotation weighting. Rings mark streets the car returns to.</sub>
 
-<h3 align="center">A passionate Computer Systems Engineer specializing in Electronics and PCBs from Tunisia TN</h3>
+I'm a Computer Systems Engineering student at MedTech, South Mediterranean University in Tunis, graduating in 2027. I work on **LiDAR SLAM** as a research assistant, and I build the hardware side too: **embedded firmware, PCBs and vehicle electronics**.
 
-<br/>
+**I'm looking for a capstone placement starting January or February 2027**, in robotics and SLAM, embedded systems and FPGA, automotive electronics, or embedded AI.
 
-<div align="center">
- 
- 🔭 I’m currently working on **PCB Design for IoT Devices**
- 
- 🌱 I’m currently learning **KiCad, Altium Designer, and Embedded C**
+[Email](mailto:yassinemtibaa753@gmail.com) &nbsp;·&nbsp; [LinkedIn](https://www.linkedin.com/in/yassin-mtibaa-992807252/)
 
-⚡ Fun fact **I enjoy reverse-engineering hardware in my free time**
+## Research: when correct loop closures make a map worse
 
- </div>
- 
-<div align="center"> 
-  <a href="mailto:yassinmtibaa753@gmail.com">
-    <img src="https://img.shields.io/badge/Gmail-333333?style=for-the-badge&logo=gmail&logoColor=red" />
-  </a>
-  <a href="https://www.linkedin.com/in/yassin-mtibaa-992807252/" target="_blank">
-    <img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" target="_blank" />
-  </a>
-  <a href="https://yassinmtibaa.github.io" target="_blank">
-     <img src="https://img.shields.io/badge/Portfolio-FF5722?style=for-the-badge&logo=todoist&logoColor=white" target="_blank" />
-  </a>
-</div>
+KISS-SLAM treats one radian of rotation error as if it cost the same as one metre of position error. Even accurate loop closures then bend the path locally. Weighting rotation by 10³ removes most of that damage on the affected sequences:
 
- <hr/>
- 
-<h2 align="center">⚒️ Skills & Tools ⚒️</h2>
-<br/>
-<div align="center">
-    <img src="https://skillicons.dev/icons?i=kicad,arduino,raspberrypi,c,cpp,python,matlab,vscode,github,git" />
-    <img src="https://skillicons.dev/icons?i=linux,embedded,verilog,html,css,javascript" /><br>
-</div>
+| KITTI sequence | Default error (ATE) | Weighted error (ATE) | Change |
+|---|---:|---:|---:|
+| 05, used for tuning | 0.661 m | **0.364 m** | −45% |
+| 08, held out for testing | 2.524 m | **2.126 m** | −16% |
 
-<br/>
-<hr/>
+Sequences 06 and 07 barely changed. I wrote down each hypothesis before its run, and the repo records the ones that failed.
 
-<div align="center">
-  <h2>🐍 My Contributions 🐍</h2>
-  <br>
-  <img alt="snake eating my contributions" src="https://raw.githubusercontent.com/yassinmtibaa/yassinmtibaa/output/github-contribution-grid-snake.svg" />
-  
-  <br/><br/><br/>
-</div>
+**[Code, report and full results →](https://github.com/yassinmtibaa/lidar-loop-closure-weighting)**
 
-<hr/>
+## Things I've built
 
-<h2 align="center">⚡ Stats ⚡</h2>
-<br>
-<div align=center>
-<a href="https://git.io/streak-stats"><img src="https://streak-stats.demolab.com?user=yassinmtibaa&theme=neon-palenight&hide_border=true&border_radius=5&short_numbers=true&exclude_days=Sun%2CSat&card_width=500&card_height=200&type=png" alt="GitHub Streak" /></a>  
-</div>
+| Project | What it does |
+|---|---|
+| **[Nabta](https://github.com/Ahmed-Hammoda/nabta)**<br>team project | A smart pot that waters spearmint using fixed rules, while a small offline language model explains each decision.<br><sub>Raspberry Pi 4, Ollama, React Native</sub> |
+| **[Cross-network intrusion detection](https://github.com/Ahmed-Hammoda/cross-network-intrusion-analysis)**<br>team project | Tests whether an attack detector still works on networks it has never seen. I handled the CICIoT2023 smart-device data.<br><sub>Python, random forests</sub> |
+| **[Landmine detection robot](https://github.com/yassinmtibaa/ISS396-Junior-Project)**<br>junior project | Drives itself or by app, senses buried metal, and texts the GPS position to an operator.<br><sub>ESP32, GPS, GSM, custom PCB</sub> |
+| **[Door and window sensor](https://github.com/yassinmtibaa/Magnetic-Door-Window-Sensor)** | Sounds a buzzer and updates an LCD when a door or window opens.<br><sub>STM32F0, C</sub> |
+| **[Minesweeper AI](https://github.com/yassinmtibaa/landmine)** | Plays by logical inference, and falls back to probability when it has to guess.<br><sub>Python, pygame</sub> |
 
-<br/><br/>
+## Toolbox
 
-<hr/>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/toolbox-dark.svg">
+  <img src="assets/toolbox-light.svg" width="100%" alt="My tools drawn as the pins of a microcontroller. Hardware side: STM32, ESP32, Raspberry Pi, KiCad, CAN bus, VHDL, C and C++. Software side: ROS 2, KISS-SLAM, GTSAM, Gazebo, Python, MATLAB, Linux.">
+</picture>
 
-<br/>
+## This year on GitHub
 
-<div align="center">
-<a href='https://ko-fi.com/V7V4RAK9C' target='_blank'><img height='64' style='border:0px;height:64px;' src='https://storage.ko-fi.com/cdn/kofi1.png?v=3' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
-</div>
-
-<br/>
-
-<br/>
-
-<footer>
-
-<h2 align="center">🚀 Explore My Latest Projects 🚀</h2>
-
-<div align="center">
-
-🎯 **[Magnetic Door/Window Sensor](https://github.com/yassinmtibaa/Magnetic-Door-Window-Sensor)**  
-A smart sensor for monitoring door and window activity.
-
-🔧 **[PCB Design for IoT Sensor Node](https://github.com/yassinmtibaa/PCB-IoT-Sensor-Node)**  
-A compact and efficient PCB for IoT applications.
-
-🤖 **[Hardware-Based AI Accelerator](https://github.com/yassinmtibaa/Hardware-AI-Accelerator)**  
-Accelerating AI computations with custom hardware solutions.
-
-</div>
-
-<h3 align="center">💌 Let's Collaborate!</h3>
-<p align="center">
-Feel free to reach out to me at <a href="mailto:yassinmtibaa753@gmail.com">yassinmtibaa753@gmail.com</a> for any collaboration or inquiries.  
-Together, we can create something extraordinary! 🌟
-</p>
-</footer>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yassinmtibaa/yassinmtibaa/output/github-contribution-grid-snake-dark.svg">
+  <img src="https://raw.githubusercontent.com/yassinmtibaa/yassinmtibaa/output/github-contribution-grid-snake.svg" width="100%" alt="A snake eating the squares of my GitHub contribution graph">
+</picture>
