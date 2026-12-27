@@ -20,14 +20,14 @@ def text(s, x, y, size, w=400, fill='', anchor='start'):
         gs[n].draw(TransformPen(out, (k, 0, 0, -k, x, y))); x += gs[n].width * k
     return f'<path fill="{fill}" d="{out.getCommands()}"/>'
 
-VIR = ['#482475', '#414487', '#355f8d', '#2a788e', '#21918c', '#22a884', '#44bf70', '#7ad151', '#bddf26', '#fde725']
+HEAT = ['#7d33a6', '#7d33a6', '#8433a1', '#a5358a', '#c53b73', '#e0475b', '#f55a43', '#fc7934', '#ffa238', '#ffd550']
 def ramp(t, lo, hi):
-    t = (lo + (hi - lo) * t) * (len(VIR) - 1); i = min(int(t), len(VIR) - 2); f = t - i
-    a, b = (([int(c[j:j+2], 16) for j in (1, 3, 5)]) for c in (VIR[i], VIR[i+1]))
+    t = (lo + (hi - lo) * t) * (len(HEAT) - 1); i = min(int(t), len(HEAT) - 2); f = t - i
+    a, b = (([int(c[j:j+2], 16) for j in (1, 3, 5)]) for c in (HEAT[i], HEAT[i+1]))
     return '#' + ''.join(f'{round(p + (q-p)*f):02x}' for p, q in zip(a, b))
 
-INK, SOFT, HOT = '#fbf8ff', '#a8cdd0', '#fde725'
-C = dict(bg='#06191f', ink=INK, soft=SOFT, line='#1f4a54', hot=HOT, lo=.38, hi=1, chip='#020b0e')
+INK, SOFT, HOT = '#fbf8ff', '#b9c5f2', '#ffb52e'
+C = dict(bg='#081138', ink=INK, soft=SOFT, line='#2c4394', hot=HOT, lo=.38, hi=1, chip='#030618')
 CALM = '@media(prefers-reduced-motion:reduce){*{animation:none!important}}'
 
 def hero():
@@ -125,12 +125,12 @@ def hero():
 @keyframes w{{0%{{transform:scale(.1);opacity:.9}}100%{{transform:scale(1);opacity:0}}}}
 @media(prefers-reduced-motion:reduce){{*{{animation:none!important}}.p{{opacity:1}}.t{{stroke-dasharray:none}}}}
 </style>
-<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03141b"/><stop offset=".43" stop-color="#0d4550"/><stop offset=".62" stop-color="#07262e"/><stop offset="1" stop-color="#03141b"/></linearGradient>
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#040a24"/><stop offset=".43" stop-color="#1a3080"/><stop offset=".62" stop-color="#0a1746"/><stop offset="1" stop-color="#040a24"/></linearGradient>
 <radialGradient id="g"><stop offset="0" stop-color="{HOT}" stop-opacity=".5"/><stop offset="1" stop-color="{HOT}" stop-opacity="0"/></radialGradient><clipPath id="r"><rect width="{W}" height="{H}" rx="16"/></clipPath></defs>
 <g clip-path="url(#r)"><rect width="{W}" height="{H}" fill="url(#s)"/>
-<path d="{d}" fill="none" stroke="#2f7280" stroke-width="2" stroke-linejoin="round"/>
+<path d="{d}" fill="none" stroke="#5872cc" stroke-width="2" stroke-linejoin="round"/>
 <g fill="none" stroke-linecap="round">{cloud}</g>
-<path class="t" d="{d}" fill="none" stroke="{HOT}" stroke-width="7" opacity=".22" stroke-linejoin="round"/><path class="t" d="{d}" fill="none" stroke="#fff6a8" stroke-width="2.6" stroke-linejoin="round"/>
+<path class="t" d="{d}" fill="none" stroke="{HOT}" stroke-width="7" opacity=".22" stroke-linejoin="round"/><path class="t" d="{d}" fill="none" stroke="#ffe3a0" stroke-width="2.6" stroke-linejoin="round"/>
 <g class="c"><g transform="scale(1 .5)"><circle r="58" fill="url(#g)"/><circle class="w" r="74" fill="none" stroke="{HOT}" stroke-width="2.5"/><circle class="w v" r="74" fill="none" stroke="{HOT}" stroke-width="2.5"/><g class="b"><path d="M0 0L64 0A64 64 0 0 0 52 -37Z" fill="{HOT}" opacity=".5"/></g></g><circle cy="-4" r="6" fill="#fff"/></g>
 {text('Yassine Mtibaa', 36, 104, 88, 800, INK)}
 {text('Robots that know where they are.', 41, 150, 30, 600, SOFT)}
@@ -158,7 +158,7 @@ def chip(c):
 <rect x="322" y="60" width="256" height="272" rx="10" fill="{c['chip']}"/><path d="M322 70a10 10 0 0 1 10-10h236a10 10 0 0 1 10 10v4H322z" fill="#fff" opacity=".1"/>
 <circle cx="346" cy="90" r="7" fill="#fff" opacity=".22"/>
 {text('YM-2027', 450, 196, 46, 800, '#fbf8ff', 'middle')}
-{text('Tunis, Tunisia', 450, 230, 22, 400, '#a8cdd0', 'middle')}
+{text('Tunis, Tunisia', 450, 230, 22, 400, '#b9c5f2', 'middle')}
 </svg>'''
 
 
@@ -214,14 +214,14 @@ def cloud(pts, proj, zmax, thr, size=2.6, floor=(), hide=True, W=440):
         if not hide or d < m + thr: keep.append((X, Y, z))
     G = {}
     for X, Y, z in keep: G.setdefault(int(X/W*22), {}).setdefault(round(max(0, min(1, z/zmax))*8)/8, set()).add((round(X, 1), round(Y, 1)))
-    o = '<path stroke="#1f5561" stroke-width="1.8" d="' + ''.join(f'M{X:.0f} {Y:.0f}h0' for X, Y, _ in (proj(*p) for p in floor)) + '"/>'
+    o = '<path stroke="#4a63b8" stroke-width="1.8" d="' + ''.join(f'M{X:.0f} {Y:.0f}h0' for X, Y, _ in (proj(*p) for p in floor)) + '"/>'
     for b, g in sorted(G.items()):
         o += f'<g class="sc" style="animation-delay:{b*.09-6:.2f}s">' + ''.join(f'<path stroke="{ramp(h, .36, 1)}" stroke-width="{size}" d="' + ''.join(f'M{x:g} {y:g}h0' for x, y in sorted(v)) + '"/>' for h, v in g.items()) + '</g>'
     return f'<g fill="none" stroke-linecap="round">{o}</g>'
 
 def card(title, l1, l2, art, css, label):
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 372" role="img" aria-label="{label}">
-<style>.sc{{animation:sc 6s linear infinite}}@keyframes sc{{0%{{opacity:1}}4%{{opacity:1}}60%,97%{{opacity:.72}}100%{{opacity:1}}}}{css}{CALM}</style><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03141b"/><stop offset=".5" stop-color="#0b3640"/><stop offset=".72" stop-color="#06191f"/></linearGradient><clipPath id="r"><rect width="440" height="372" rx="16"/></clipPath></defs>
+<style>.sc{{animation:sc 6s linear infinite}}@keyframes sc{{0%{{opacity:1}}4%{{opacity:1}}60%,97%{{opacity:.72}}100%{{opacity:1}}}}{css}{CALM}</style><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#040a24"/><stop offset=".5" stop-color="#16296b"/><stop offset=".72" stop-color="#081138"/></linearGradient><clipPath id="r"><rect width="440" height="372" rx="16"/></clipPath></defs>
 <g clip-path="url(#r)"><rect width="440" height="372" fill="url(#s)"/>{art}
 {text(title, 24, 296, 32, 800, INK)}{text(l1, 24, 326, 21, 400, SOFT)}{text(l2, 24, 352, 21, 400, SOFT)}</g></svg>'''
 
@@ -241,7 +241,7 @@ def cards():
         L = [P(T[a][0]+(T[b][0]-T[a][0])*t/16, T[a][1]+(T[b][1]-T[a][1])*t/16, T[a][2]+(T[b][2]-T[a][2])*t/16+1.1*math.sin(math.pi*t/16)) for t in range(17)]
         return 'M' + 'L'.join(f'{u:.1f} {v:.1f}' for u, v, _ in L)
     arcs = [arc(3, 0), arc(0, 1), arc(1, 2), arc(4, 2), arc(3, 4)]; bad = arc(4, 1); hx, hy, _ = P(0, 1.3, 2.5)
-    art = cloud(pts, P, 2.6, .5, 2.5, ground(420, 4.2)) + ''.join(f'<path d="{d}" fill="none" stroke="#3c8b97" stroke-width="2"/><circle class="pk" r="4" fill="#d9fbff" style="offset-path:path(\'{d}\');animation-delay:{-i*.7}s"/>' for i, d in enumerate(arcs))
+    art = cloud(pts, P, 2.6, .5, 2.5, ground(420, 4.2)) + ''.join(f'<path d="{d}" fill="none" stroke="#6f8af0" stroke-width="2"/><circle class="pk" r="4" fill="#ffffff" style="offset-path:path(\'{d}\');animation-delay:{-i*.7}s"/>' for i, d in enumerate(arcs))
     art += f'<path d="{bad}" fill="none" stroke="{HOT}" stroke-width="2.5" stroke-dasharray="5 6"/><circle class="pk" r="6" fill="{HOT}" style="offset-path:path(\'{bad}\')"/><circle class="al" cx="{hx:.0f}" cy="{hy:.0f}" r="22" fill="none" stroke="{HOT}" stroke-width="3"/>'
     o['intrusion'] = card('Intrusion detection', 'Does an attack detector work', "on networks it's never seen?", art, '.pk{animation:pk 2.8s linear infinite}@keyframes pk{to{offset-distance:100%}}.al{transform-box:fill-box;transform-origin:center;animation:al 2.8s ease-out infinite}@keyframes al{0%{transform:scale(.3);opacity:1}45%,100%{transform:scale(1.7);opacity:0}}', 'Cross-network intrusion detection: testing attack detectors on networks they have never seen.')
     P = cam(-32, 22, 14, 760, 206, 214); pts = []
@@ -282,12 +282,12 @@ def activity():
     L = sorted(a['languages'].items(), key=lambda t: -t[1]); n = sum(v for _, v in L); x = 36; bar = ''
     main, rest = L[:1], L[1:]
     for i, (k, v) in enumerate(L):
-        w = 828*v/n; bar += f'<rect x="{x:.1f}" y="438" width="{w-4:.1f}" height="38" rx="5" fill="{HOT if i == 0 else ramp(1-i/len(L), .3, .62)}"/>'
+        w = 828*v/n; bar += f'<rect x="{x:.1f}" y="438" width="{w-4:.1f}" height="38" rx="5" fill="{HOT if i == 0 else ramp(1-i/len(L), .22, .46)}"/>'
         nm = f'{k}, main language in {v} of {n} repos' if i == 0 else k
         for s in (21, 19, 17, 15, 13):
-            if text_w(nm, s, 600) < w-6: bar += text(nm, x+(w-4)/2, 464, s, 600, '#06191f' if i == 0 else INK, 'middle'); break
+            if text_w(nm, s, 600) < w-6: bar += text(nm, x+(w-4)/2, 464, s, 600, '#081138' if i == 0 else INK, 'middle'); break
         x += w
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 504" role="img" aria-label="{total} contributions in the last year on {len(days)} active days, drawn as a city. Best day: {top}. Main languages by repository: {', '.join(f'{k} {v}' for k, v in L)}."><style>.sc{{animation:sc 9s linear infinite}}@keyframes sc{{0%,4%{{opacity:1}}60%,97%{{opacity:.75}}100%{{opacity:1}}}}{CALM}</style><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03141b"/><stop offset=".42" stop-color="#0b3640"/><stop offset=".75" stop-color="#06191f"/></linearGradient></defs><rect width="900" height="504" rx="16" fill="url(#s)"/>{cloud(pts, P, 8, 1.1, 2.4, floor, W=900)}{lab}{o}{bar}</svg>'''
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 504" role="img" aria-label="{total} contributions in the last year on {len(days)} active days, drawn as a city. Best day: {top}. Main languages by repository: {', '.join(f'{k} {v}' for k, v in L)}."><style>.sc{{animation:sc 9s linear infinite}}@keyframes sc{{0%,4%{{opacity:1}}60%,97%{{opacity:.75}}100%{{opacity:1}}}}{CALM}</style><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#040a24"/><stop offset=".42" stop-color="#16296b"/><stop offset=".75" stop-color="#081138"/></linearGradient></defs><rect width="900" height="504" rx="16" fill="url(#s)"/>{cloud(pts, P, 8, 1.1, 2.4, floor, W=900)}{lab}{o}{bar}</svg>'''
 
 def result():
     """ATE from weights_validation_test: sequence 05 (tuning) and 08 (held out)."""
@@ -296,8 +296,8 @@ def result():
         x = 36 + i*432; w = 396; r = b/a
         o += text(seq, x, 62, 28, 800, INK) + text(note, x+text_w(seq, 28, 800)+12, 62, 22, 400, SOFT)
         o += text(pct, x-4, 168, 104, 800, HOT) + text('less error', x+text_w(pct, 104, 800)+10, 168, 28, 600, INK)
-        o += f'<rect x="{x}" y="200" width="{w}" height="34" rx="6" fill="#2b6b76"/>' + text(f'Default  {a:.3f} m', x+14, 225, 22, 600, INK)
-        o += f'<rect x="{x}" y="246" width="{w}" height="34" rx="6" fill="#0e2e36"/><rect class="b{i}" x="{x}" y="246" width="{w*r:.0f}" height="34" rx="6" fill="{HOT}"/>' + text(f'Weighted  {b:.3f} m', x+14, 271, 22, 600, '#06191f')
+        o += f'<rect x="{x}" y="200" width="{w}" height="34" rx="6" fill="#3d55b0"/>' + text(f'Default  {a:.3f} m', x+14, 225, 22, 600, INK)
+        o += f'<rect x="{x}" y="246" width="{w}" height="34" rx="6" fill="#14235c"/><rect class="b{i}" x="{x}" y="246" width="{w*r:.0f}" height="34" rx="6" fill="{HOT}"/>' + text(f'Weighted  {b:.3f} m', x+14, 271, 22, 600, '#081138')
         css += f'.b{i}{{transform-box:fill-box;transform-origin:0 50%;animation:b{i} 6s ease-in-out infinite}}@keyframes b{i}{{0%,12%{{transform:scaleX({1/r:.3f})}}34%,92%{{transform:none}}100%{{transform:scaleX({1/r:.3f})}}}}'
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 312" role="img" aria-label="Absolute trajectory error, default versus rotation-weighted. KITTI 05: 0.661 to 0.364 metres. KITTI 08: 2.524 to 2.126 metres."><style>{css}{CALM}</style><rect width="900" height="312" rx="16" fill="{C["bg"]}"/>{o}</svg>'
 
@@ -306,9 +306,9 @@ def route():
     ys = [92, 66, 98, 70, 96, 62]; xs = [90+i*144 for i in range(6)]
     d = f'M-10 {ys[0]}H{xs[0]}' + ''.join(f'C{xs[i]+72} {ys[i]} {xs[i+1]-72} {ys[i+1]} {xs[i+1]} {ys[i+1]}' for i in range(5))
     now = d.rsplit('C', 1)[0]
-    o = f'<path d="{d}H910" fill="none" stroke="#14404a" stroke-width="22"/><path d="{d}H910" fill="none" stroke="#3c7f8b" stroke-width="2.5" stroke-dasharray="12 12"/><path d="{now}" fill="none" stroke="{HOT}" stroke-width="6"/>'
+    o = f'<path d="{d}H910" fill="none" stroke="#1c3078" stroke-width="22"/><path d="{d}H910" fill="none" stroke="#6580dc" stroke-width="2.5" stroke-dasharray="12 12"/><path d="{now}" fill="none" stroke="{HOT}" stroke-width="6"/>'
     for i, (y, a, b) in enumerate(stops):
-        c = HOT if i < 5 else '#3c7f8b'
+        c = HOT if i < 5 else '#6580dc'
         o += (f'<circle class="u" cx="{xs[i]}" cy="{ys[i]}" r="15" fill="{HOT}"/>' if i == 4 else '') + f'<circle cx="{xs[i]}" cy="{ys[i]}" r="11" fill="{C["bg"]}" stroke="{c}" stroke-width="6"/>'
         o += text(y, xs[i], 154, 28, 800, INK, 'middle') + text(a, xs[i], 183, 20, 400, SOFT, 'middle') + (text(b, xs[i], 207, 20, 400, SOFT, 'middle') if b else '')
     o += f'<circle class="car" r="7" fill="#fff" style="offset-path:path(\'{now}\')"/>'
@@ -321,7 +321,7 @@ def button(label, fill, ink):
     w = text_w(label, 25, 800) + 52
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w*.8:.0f}" height="42" viewBox="0 0 {w:.0f} 52" role="img" aria-label="{label}"><rect width="{w:.0f}" height="52" rx="12" fill="{fill}"/>{text(label, w/2, 35, 25, 800, ink, "middle")}</svg>'
 
-out = {'hero': hero(), 'toolbox': chip(C), 'result': result(), 'route': route(), 'activity': activity(), 'btn-email': button('Email me', HOT, '#06191f'), 'btn-linkedin': button('LinkedIn', '#1f6f7c', INK)}
+out = {'hero': hero(), 'toolbox': chip(C), 'result': result(), 'route': route(), 'activity': activity(), 'btn-email': button('Email me', HOT, '#081138'), 'btn-linkedin': button('LinkedIn', '#3a52c4', INK)}
 out |= {f'card-{k}': v for k, v in cards().items()}
 only = sys.argv[2:]
 for k, v in out.items():
