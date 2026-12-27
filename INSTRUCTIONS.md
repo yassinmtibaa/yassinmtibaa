@@ -9,6 +9,6 @@
   python3 assets/src/build.py package/files
   ```
 
-- **Contribution snake:** `.github/workflows/main.yml` redraws it every 12 hours with [Platane/snk](https://github.com/Platane/snk) and saves it to the `output` branch.
+- **Contribution city:** `.github/workflows/main.yml` redraws `assets/activity.svg` every Monday. Run it any time from the Actions tab.
 
 Lettering: [Overpass](https://github.com/RedHatOfficial/Overpass), SIL Open Font License.

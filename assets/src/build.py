@@ -162,67 +162,132 @@ def chip(c):
 </svg>'''
 
 
-def card(title, l1, l2, bg, deep, art, css, label):
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 360" role="img" aria-label="{label}">
-<style>*{{transform-box:fill-box}}{css}{CALM}</style><defs><clipPath id="r"><rect width="440" height="360" rx="18"/></clipPath></defs>
-<g clip-path="url(#r)"><rect width="440" height="360" fill="{bg}"/>{art}<path d="M0 232H440V360H0Z" fill="{deep}"/>
-{text(title, 24, 278, 34, 800, INK)}{text(l1, 24, 311, 22, 400, '#e9e1f2')}{text(l2, 24, 339, 22, 400, '#e9e1f2')}</g></svg>'''
+import random
+
+def cam(yaw, pitch, dist, foc, ox, oy):
+    yaw, pitch = math.radians(yaw), math.radians(pitch); c, s, C2, S2 = math.cos(yaw), math.sin(yaw), math.cos(pitch), math.sin(pitch)
+    def proj(x, y, z=0):
+        u = x*c - y*s; v = x*s + y*c; d = dist + v*C2 - z*S2
+        return ox + foc*u/d, oy - foc*(v*S2 + z*C2)/d, d
+    return proj
+
+def box(x, y, z, w, l, h, st, a=0):
+    """Surface points of a box centred at x, y with its base at z, turned by a degrees."""
+    ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a)); o = []
+    r = lambda n: [i/max(1, round(n/st)) - .5 for i in range(max(1, round(n/st))+1)]
+    for p in r(w):
+        for q in r(l): o += [(p*w, q*l, h)]
+        for q in r(h): o += [(p*w, -l/2, (q+.5)*h), (p*w, l/2, (q+.5)*h)]
+    for p in r(l):
+        for q in r(h): o += [(-w/2, p*l, (q+.5)*h), (w/2, p*l, (q+.5)*h)]
+    return [(x+u*ca-v*sa, y+u*sa+v*ca, z+t) for u, v, t in o]
+
+def lathe(prof, st, x=0, y=0):
+    o = []
+    for (r0, z0), (r1, z1) in zip(prof, prof[1:]):
+        n = max(1, round(math.dist((r0, z0), (r1, z1))/st))
+        for i in range(n):
+            r = r0+(r1-r0)*i/n; m = max(1, round(6.283*r/st))
+            o += [(x+r*math.cos(6.283*k/m+i), y+r*math.sin(6.283*k/m+i), z0+(z1-z0)*i/n) for k in range(m)]
+    return o
+
+def wheel(x, y, r, w, st):
+    o = [(x+a*math.cos(t*st/a), y+s*w/2, r+a*math.sin(t*st/a)) for s in (-1, 1) for a in (r*.3, r*.62, r) for t in range(int(6.283*a/st))]
+    return o + [(x+r*math.cos(t*st/r), y+k, r+r*math.sin(t*st/r)) for k in (-w/4, 0, w/4) for t in range(int(6.283*r/st))]
+
+def leaf(z, a, ln, up):
+    o = []; a = math.radians(a)
+    for i in range(1, 15):
+        t = i/15; wd = math.sin(math.pi*t**.8)*ln*.27
+        for k in range(-3, 4):
+            r = ln*t; s = wd*k/3; o.append((r*math.cos(a)-s*math.sin(a), r*math.sin(a)+s*math.cos(a), z + up*math.sin(t*2.1) - abs(k)*.02))
+    return o
+
+def cloud(pts, proj, zmax, thr, size=2.6, floor=(), hide=True, W=440):
+    """Projects points, drops hidden ones, colours by height, and lights them in a left-to-right sweep."""
+    q = [(*proj(*p), p[2]) for p in pts]; near = {}
+    for X, Y, d, z in q:
+        k = (int(X//6), int(Y//6)); near[k] = min(near.get(k, 1e9), d)
+    keep = []
+    for X, Y, d, z in q:
+        a, b = int(X//6), int(Y//6); m = min(near.get((a+i, b+j), 1e9) for i in (-1, 0, 1) for j in (-1, 0, 1))
+        if not hide or d < m + thr: keep.append((X, Y, z))
+    G = {}
+    for X, Y, z in keep: G.setdefault(int(X/W*22), {}).setdefault(round(max(0, min(1, z/zmax))*8)/8, set()).add((round(X, 1), round(Y, 1)))
+    o = '<path stroke="#1f5561" stroke-width="1.8" d="' + ''.join(f'M{X:.0f} {Y:.0f}h0' for X, Y, _ in (proj(*p) for p in floor)) + '"/>'
+    for b, g in sorted(G.items()):
+        o += f'<g class="sc" style="animation-delay:{b*.09-6:.2f}s">' + ''.join(f'<path stroke="{ramp(h, .36, 1)}" stroke-width="{size}" d="' + ''.join(f'M{x:g} {y:g}h0' for x, y in sorted(v)) + '"/>' for h, v in g.items()) + '</g>'
+    return f'<g fill="none" stroke-linecap="round">{o}</g>'
+
+def card(title, l1, l2, art, css, label):
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 372" role="img" aria-label="{label}">
+<style>.sc{{animation:sc 6s linear infinite}}@keyframes sc{{0%{{opacity:1}}4%{{opacity:1}}60%,97%{{opacity:.72}}100%{{opacity:1}}}}{css}{CALM}</style><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03141b"/><stop offset=".5" stop-color="#0b3640"/><stop offset=".72" stop-color="#06191f"/></linearGradient><clipPath id="r"><rect width="440" height="372" rx="16"/></clipPath></defs>
+<g clip-path="url(#r)"><rect width="440" height="372" fill="url(#s)"/>{art}
+{text(title, 24, 296, 32, 800, INK)}{text(l1, 24, 326, 21, 400, SOFT)}{text(l2, 24, 352, 21, 400, SOFT)}</g></svg>'''
 
 def cards():
-    o = {}
-    # Nabta
-    leaf = lambda x, y, r, f, k=1: f'<g transform="translate({x} {y}) rotate({r}) scale({k})"><path d="M0 0C14 -20 44 -22 62 0C44 20 14 20 0 0Z" fill="{f}"/><path d="M4 0H52" stroke="#0d4a34" stroke-width="2" opacity=".5"/></g>'
-    a = '<circle cx="330" cy="66" r="96" fill="#1f7a57"/><circle cx="330" cy="66" r="58" fill="#bddf26"/>'
-    a += '<g class="sw"><path d="M220 160C216 120 224 90 219 44" stroke="#7ad151" stroke-width="6" fill="none"/>' + ''.join(leaf(*v) for v in ((220,140,-28,'#44bf70'),(220,140,208,'#2fa866'),(221,104,-34,'#7ad151',.95),(221,104,214,'#44bf70',.95),(220,72,-42,'#a6e05a',.8),(220,72,222,'#7ad151',.8),(219,48,-92,'#d3f07a',.55))) + '</g>'
-    a += '<path d="M158 158H282L268 232H172Z" fill="#e8734a"/><path d="M240 158H282L268 232H236Z" fill="#b94f31"/><rect x="148" y="146" width="144" height="22" rx="5" fill="#f58d63"/><path d="M240 146h47a5 5 0 0 1 5 5v12a5 5 0 0 1-5 5h-47z" fill="#c95c3a"/>'
-    a += '<rect x="196" y="184" width="48" height="30" rx="5" fill="#2b1140"/><path class="eq" d="M203 200h8l4-8 6 16 5-12 3 4h8" fill="none" stroke="#fde725" stroke-width="3" stroke-linejoin="round" pathLength="100"/>'
-    a += '<path d="M40 40V24H132V60" fill="none" stroke="#cfe9ff" stroke-width="10" stroke-linejoin="round"/><path d="M160 58h20l6 12h-32z" fill="#cfe9ff"/>' + ''.join(f'<path class="dr" style="animation-delay:{-i*.4:.1f}s" d="M{x} 78c6 9 8 12 8 16a8 8 0 0 1-16 0c0-4 2-7 8-16z" fill="#8fd3ff"/>' for i, x in enumerate((162, 170, 178)))
-    a = a.replace('M40 40V24H132V60', 'M-10 24H170V60')
-    o['nabta'] = card('Nabta', 'A smart pot that waters itself', 'and explains why, offline', '#145c43', '#0c3a2b', a, '.sw{transform-origin:50% 100%;animation:sw 4s ease-in-out infinite alternate}@keyframes sw{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}.dr{animation:dr 1.2s ease-in infinite}@keyframes dr{0%{opacity:0}15%{opacity:1}100%{transform:translateY(58px);opacity:0}}.eq{stroke-dasharray:100;animation:eq 2s linear infinite}@keyframes eq{0%{stroke-dashoffset:100}70%,100%{stroke-dashoffset:0}}', 'Nabta: a smart plant pot that waters spearmint and explains each decision offline.')
-    # intrusion detection
-    N = [(60,60),(56,176),(150,116),(292,60),(292,176),(388,60),(388,176)]; hub = (224,116)
-    e = [(0,2),(1,2),(3,5),(4,6),(3,4)]
-    a = ''.join(f'<path d="M{N[i][0]} {N[i][1]}L{N[j][0]} {N[j][1]}" stroke="#5a7fc0" stroke-width="3"/>' for i, j in e) + f'<path d="M150 116H224L292 60M224 116L292 176" fill="none" stroke="#5a7fc0" stroke-width="3"/>'
-    ways = ['M60 60L150 116L224 116L292 60L388 60', 'M56 176L150 116L224 116L292 176L388 176']
-    for i, w in enumerate(ways):
-        for k in range(2): a += f'<circle class="ok" r="6" fill="#9ff0c0" style="offset-path:path(\'{w}\');animation-delay:{-(i*1.1+k*2.2):.1f}s"/>'
-    a += '<g class="bad" style="offset-path:path(\'M60 60L150 116L196 116\')"><path d="M0 -11L11 0L0 11L-11 0Z" fill="#ff4d7d"/></g>'
-    a += ''.join(f'<rect x="{x-20}" y="{y-16}" width="40" height="32" rx="7" fill="#0f2350" stroke="#a9c6ff" stroke-width="3"/><path d="M{x-9} {y}h18" stroke="#a9c6ff" stroke-width="3"/>' for x, y in N)
-    a += '<path class="hit" d="M224 60L272 78V118C272 150 250 168 224 178C198 168 176 150 176 118V78Z" fill="none" stroke="#ff4d7d" stroke-width="7"/><path d="M224 66L266 82V118C266 146 247 162 224 171C201 162 182 146 182 118V82Z" fill="#fde725"/><path d="M224 66L266 82V118C266 146 247 162 224 171Z" fill="#d9b90c"/><path d="M205 118l14 15 26-30" fill="none" stroke="#14295c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'
-    o['intrusion'] = card('Intrusion detection', 'Does an attack detector work', "on networks it's never seen?", '#1d3b7a', '#11244d', a, '.ok,.bad{transform-box:view-box}.ok{animation:go 4.4s linear infinite}@keyframes go{from{offset-distance:0}to{offset-distance:100%}}.bad{animation:bad 3.3s ease-in infinite}@keyframes bad{0%{offset-distance:0;opacity:1}60%{offset-distance:100%;opacity:1}66%,100%{offset-distance:100%;opacity:0}}.hit{opacity:0;transform-origin:center;animation:hit 3.3s ease-out infinite}@keyframes hit{0%,58%{opacity:0;transform:scale(1)}62%{opacity:1}90%,100%{opacity:0;transform:scale(1.4)}}', 'Cross-network intrusion detection: testing attack detectors on networks they have never seen.')
-    # landmine robot
-    a = '<circle cx="352" cy="58" r="34" fill="#ffd9a0"/><path d="M0 150L70 96L140 140L230 84L330 146L440 108V240H0Z" fill="#a8432f"/><path d="M0 168H440V240H0Z" fill="#6e2620"/><path d="M0 168H440V178H0Z" fill="#e98b52"/>'
-    a += '<g transform="translate(300 206)"><circle class="ping" r="34" fill="none" stroke="#fde725" stroke-width="4"/><path d="M-26 6h52l-6 10h-40z" fill="#2a0d12"/><path d="M-20 6a20 13 0 0 1 40 0z" fill="#4a1a20"/><rect x="-5" y="-13" width="10" height="7" rx="2" fill="#fde725"/></g>'
-    wheel = lambda x: f'<g transform="translate({x} 152)"><circle r="17" fill="#1c0a14"/><g class="wh"><circle r="15" fill="#1c0a14"/><path d="M-10 0H10M0 -10V10" stroke="#f3d9c4" stroke-width="4"/></g></g>'
-    a += '<g class="rov"><path class="beam" d="M172 146L152 214H214L194 146Z" fill="#fde725"/><path d="M118 118L182 136" stroke="#f3e6da" stroke-width="7" stroke-linecap="round"/><ellipse cx="183" cy="141" rx="25" ry="7" fill="#fde725"/><path d="M28 104H132L142 140H20Z" fill="#f3e6da"/><path d="M98 104H132L142 140H98Z" fill="#cdb39f"/><rect x="50" y="82" width="46" height="24" rx="5" fill="#2f8f86"/><circle cx="84" cy="94" r="6" fill="#0c2b28"/><path d="M60 82V52" stroke="#f3e6da" stroke-width="4"/><circle class="led" cx="60" cy="50" r="7" fill="#ff4d7d"/>' + wheel(44) + wheel(82) + wheel(120) + '</g>'
-    o['landmine'] = card('Landmine robot', 'Finds buried metal, then texts', 'the GPS position to an operator', '#d9683f', '#4a1517', a, '.rov{transform-box:view-box;animation:rov 9s ease-in-out -2.6s infinite}@keyframes rov{0%{transform:translateX(-215px)}45%,72%{transform:translateX(117px)}100%{transform:translateX(450px)}}.wh{transform-origin:center;animation:wh 1.6s linear infinite}@keyframes wh{to{transform:rotate(360deg)}}.beam{animation:be .8s ease-in-out infinite alternate}@keyframes be{from{opacity:.25}to{opacity:.55}}.led{animation:be .5s steps(2) infinite}.ping{opacity:0;transform-origin:center;animation:ping 9s ease-out -2.6s infinite}@keyframes ping{0%,44%{opacity:0;transform:scale(.3)}46%{opacity:1}56%{opacity:0;transform:scale(1.7)}57%{opacity:0;transform:scale(.3)}59%{opacity:1}69%,100%{opacity:0;transform:scale(1.7)}}', 'Landmine detection robot: senses buried metal and texts its GPS position to an operator.')
-    # minesweeper: a consistent board, solved tile by tile
-    rows = ['1*1001*1', '22111221', '*1001*10', '11001110']
-    mines = {(r, c) for r, l in enumerate(rows) for c, v in enumerate(l) if v == '*'}
-    cnt = lambda r, c: sum((r+a, c+b) in mines for a in (-1,0,1) for b in (-1,0,1) if a or b)
-    tone = {1: '#8fd3ff', 2: '#a6e05a', 3: '#ff8fb0', 4: '#fde725'}; a = ''; z = 46
-    for r in range(4):
-        for c in range(8):
-            x, y = 36+c*z, 26+r*z; dl = ((c*5+r*3) % 16)*.28 + .5
-            v = cnt(r, c); inner = ''
-            if (r, c) in mines: inner = f'<path d="M{x+16} {y+35}V{y+9}" stroke="#fff" stroke-width="3.5"/><path d="M{x+16} {y+8}L{x+35} {y+16}L{x+16} {y+24}Z" fill="#ff4d7d"/>'
-            elif v: inner = text(str(v), x+z/2-1, y+32, 27, 800, tone[v], 'middle')
-            under = '#7a3f97' if (r, c) in mines else '#35104a'
-            a += f'<rect x="{x}" y="{y}" width="{z-4}" height="{z-4}" rx="6" fill="{under}"/>{inner}<g class="cv" style="animation-delay:{dl-6:.2f}s"><rect x="{x}" y="{y}" width="{z-4}" height="{z-4}" rx="6" fill="#7a3f97"/><path d="M{x+3} {y+5}h{z-10}" stroke="#b77fd0" stroke-width="4" stroke-linecap="round"/></g>'
-    o['minesweeper'] = card('Minesweeper AI', 'Solves the board with logic,', 'guesses by probability', '#54206e', '#2f0f42', a, '.cv{opacity:0;transform-origin:center;animation:cv 10s infinite both}@keyframes cv{0%{opacity:1;transform:none}3%,88%{opacity:0;transform:scale(.4)}92%,100%{opacity:1;transform:none}}', 'Minesweeper AI: solves the board by logical inference and guesses by probability.')
-    # door sensor
-    a = '<path d="M0 0H440V240H0Z" fill="#127a83"/><path d="M0 212H440V240H0Z" fill="#0a4950"/><rect x="66" y="26" width="128" height="190" fill="#f7efe0"/><rect x="78" y="38" width="104" height="178" fill="#fde725"/><path d="M78 216L182 216L236 240H40Z" fill="#fde725" opacity=".35"/>'
-    a += '<g class="door"><rect x="78" y="38" width="104" height="178" fill="#d8573c"/><path d="M92 54H168V112H92ZM92 128H168V200H92Z" fill="#b23f2a"/><circle cx="170" cy="132" r="6" fill="#ffe9b0"/><rect x="160" y="42" width="20" height="10" rx="2" fill="#dfe8ea"/></g><rect x="186" y="42" width="14" height="28" rx="3" fill="#0a3338"/>'
-    a += '<path d="M200 56H262V92" fill="none" stroke="#0a3338" stroke-width="4"/><rect x="236" y="88" width="168" height="104" rx="10" fill="#0a3338"/><rect x="252" y="104" width="100" height="40" rx="4" fill="#9bd84a"/><g class="cl">' + text('CLOSED', 302, 132, 22, 800, '#17380c', 'middle') + '</g><g class="op">' + text('OPEN', 302, 132, 22, 800, '#17380c', 'middle') + '</g><circle cx="380" cy="124" r="10" fill="#44bf70"/><circle class="op" cx="380" cy="124" r="10" fill="#ff4d7d"/><circle cx="278" cy="168" r="14" fill="#1d5b62"/><circle cx="278" cy="168" r="5" fill="#0a3338"/><g class="op" fill="none" stroke="#fde725" stroke-width="4" stroke-linecap="round"><path d="M300 158q7 10 0 20M312 152q12 16 0 32M324 146q17 22 0 44"/></g>'
-    o['door'] = card('Door sensor', 'Buzzer, LED and LCD alarm', 'on an STM32 microcontroller', '#127a83', '#0a3a40', a, '.door{transform-origin:0 50%;animation:door 6s ease-in-out -1s infinite}@keyframes door{0%,30%{transform:none}42%,82%{transform:scaleX(.22) skewY(9deg)}95%,100%{transform:none}}.op{opacity:0;animation:op 6s step-end -1s infinite}@keyframes op{0%{opacity:0}34%{opacity:1}92%{opacity:0}}.cl{animation:cl 6s step-end -1s infinite}@keyframes cl{0%{opacity:1}34%{opacity:0}92%{opacity:1}}', 'Door and window sensor: an STM32 alarm with buzzer, LED and LCD.')
-    # quiz
-    a = ''; cols = ['#fde725', '#ff8fb0', '#8fd3ff', '#a6e05a']
-    for i, c in enumerate(cols):
-        y = 34+i*49; a += f'<circle cx="54" cy="{y+16}" r="19" fill="{c}"/><circle cx="48" cy="{y+13}" r="3" fill="#3d0a2b"/><circle cx="60" cy="{y+13}" r="3" fill="#3d0a2b"/><path d="M46 {y+21}q8 7 16 0" stroke="#3d0a2b" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="86" y="{y+2}" width="318" height="28" rx="6" fill="#7a1a50"/><rect class="q{i}" x="86" y="{y+2}" width="318" height="28" rx="6" fill="{c}"/>'
-    kq = ((.2,.35,.62,.9),(.3,.52,.6,.74),(.12,.44,.5,.58),(.26,.3,.7,.8))
-    css = ''.join(f'.q{i}{{transform-origin:0 50%;transform:scaleX({v[3]});animation:q{i} 7s ease-in-out -2.5s infinite}}@keyframes q{i}{{0%{{transform:scaleX(.09)}}20%{{transform:scaleX({v[0]})}}42%{{transform:scaleX({v[1]})}}64%{{transform:scaleX({v[2]})}}80%,94%{{transform:scaleX({v[3]})}}100%{{transform:scaleX(.09)}}}}' for i, v in enumerate(kq))
-    o['quiz'] = card('TCP quiz game', 'Real-time multiplayer trivia', 'on raw Python sockets', '#a3246b', '#520f37', a, css, 'TCP quiz game: real-time multiplayer trivia on Python TCP sockets.')
+    o = {}; R = random.Random(3)
+    ground = lambda n, a: [(R.uniform(-a, a), R.uniform(-a, a), 0) for _ in range(n)]
+    P = cam(24, 20, 14, 700, 220, 232)
+    pts = lathe([(.86, 0), (1.12, 1.45), (1.26, 1.45), (1.26, 1.75), (1.12, 1.75), (1.08, 1.6), (.1, 1.6)], .1)
+    pts += [(.05*math.sin(i/6), .05*math.cos(i/5), 1.6+i*.045) for i in range(52)]
+    for i in range(12): pts += leaf(1.95+i*.17, i*137.5, 1.25-.07*i, .45)
+    x, y, _ = P(0, -1.12, .75)
+    o['nabta'] = card('Nabta', 'A smart pot that waters itself', 'and explains why, offline', cloud(pts, P, 4.3, .55, 2.7, ground(420, 3.4)) + ''.join(f'<circle class="dr" style="animation-delay:{-i*.5}s" cx="{190+i*7}" cy="26" r="3.2" fill="#fff"/>' for i in range(3)), '.dr{animation:dr 1.5s ease-in infinite}@keyframes dr{0%{opacity:0}20%{opacity:1}85%{opacity:1}100%{transform:translateY(112px);opacity:0}}', 'Nabta: a smart plant pot that waters itself and explains why, offline.')
+    P = cam(32, 25, 15, 650, 220, 188); T = [(-2.6, .9, 1.5), (0, 1.3, 2.5), (2.6, .9, 1.9), (-1.5, -1.5, 1.2), (1.5, -1.5, 1.6)]; pts = []
+    for a, b, h in T:
+        pts += box(a, b, 0, 1, 1, h, .125)
+    def arc(a, b):
+        L = [P(T[a][0]+(T[b][0]-T[a][0])*t/16, T[a][1]+(T[b][1]-T[a][1])*t/16, T[a][2]+(T[b][2]-T[a][2])*t/16+1.1*math.sin(math.pi*t/16)) for t in range(17)]
+        return 'M' + 'L'.join(f'{u:.1f} {v:.1f}' for u, v, _ in L)
+    arcs = [arc(3, 0), arc(0, 1), arc(1, 2), arc(4, 2), arc(3, 4)]; bad = arc(4, 1); hx, hy, _ = P(0, 1.3, 2.5)
+    art = cloud(pts, P, 2.6, .5, 2.5, ground(420, 4.2)) + ''.join(f'<path d="{d}" fill="none" stroke="#3c8b97" stroke-width="2"/><circle class="pk" r="4" fill="#d9fbff" style="offset-path:path(\'{d}\');animation-delay:{-i*.7}s"/>' for i, d in enumerate(arcs))
+    art += f'<path d="{bad}" fill="none" stroke="{HOT}" stroke-width="2.5" stroke-dasharray="5 6"/><circle class="pk" r="6" fill="{HOT}" style="offset-path:path(\'{bad}\')"/><circle class="al" cx="{hx:.0f}" cy="{hy:.0f}" r="22" fill="none" stroke="{HOT}" stroke-width="3"/>'
+    o['intrusion'] = card('Intrusion detection', 'Does an attack detector work', "on networks it's never seen?", art, '.pk{animation:pk 2.8s linear infinite}@keyframes pk{to{offset-distance:100%}}.al{transform-box:fill-box;transform-origin:center;animation:al 2.8s ease-out infinite}@keyframes al{0%{transform:scale(.3);opacity:1}45%,100%{transform:scale(1.7);opacity:0}}', 'Cross-network intrusion detection: testing attack detectors on networks they have never seen.')
+    P = cam(-32, 22, 14, 760, 206, 214); pts = []
+    for sx in (-1.25, 0, 1.25):
+        for sy in (-.95, .95): pts += wheel(sx, sy, .5, .36, .11)
+    pts += box(0, 0, .62, 3.2, 1.35, .6, .115) + box(-.55, 0, 1.22, 1.3, .95, .5, .115)
+    pts += [(-1, .2, 1.72+i*.07) for i in range(20)] + lathe([(.02, 3.1), (.16, 3.18), (.02, 3.3)], .06, -1, .2)
+    pts += [(1.6+i*.08, k, .95-i*.05) for i in range(14) for k in (-.12, .12)] + lathe([(.1, .22), (.35, .22), (.62, .22), (.62, .3)], .1, 3, 0)
+    mx, my, _ = P(3, 0, 0)
+    o['landmine'] = card('Landmine robot', 'Finds buried metal, then texts', 'the GPS position to an operator', f'<g transform="translate({mx:.0f} {my:.0f}) scale(1 .42)"><circle class="pg" r="78" fill="none" stroke="{HOT}" stroke-width="4"/><circle class="pg" style="animation-delay:-1.2s" r="78" fill="none" stroke="{HOT}" stroke-width="4"/></g>' + cloud(pts, P, 2.2, .45, 2.5, ground(480, 4.4)), '.pg{animation:pg 2.4s ease-out infinite}@keyframes pg{0%{transform:scale(.15);opacity:1}100%{transform:scale(1);opacity:0}}', 'Landmine detection robot: senses buried metal and texts its GPS position to an operator.')
+    P = cam(24, 13, 15, 690, 206, 236); pts = []
+    for sx in (-1.15, 1.15): pts += box(sx, 0, 0, .22, .4, 4.2, .11)
+    pts += box(0, 0, 4.1, 2.52, .4, .24, .11)
+    a = math.radians(-74); D = 2.0
+    pts += [(-1.03+D*i/18*math.cos(a), D*i/18*math.sin(a), .05+4*k/36) for i in range(19) for k in range(37) if not (3 < i < 15 and (4 < k < 16 or 20 < k < 33) and (i+k) % 2)]
+    sx, sy, _ = P(1.04, -.2, 3.7); mx, my, _ = P(-1.03+D*.95*math.cos(a), D*.95*math.sin(a), 3.7)
+    o['door'] = card('Door sensor', 'Buzzer, LED and LCD alarm', 'on an STM32 microcontroller', cloud(pts, P, 4.4, .6, 2.5, ground(420, 3.6)) + f'<path d="M{mx:.0f} {my:.0f}L{sx:.0f} {sy:.0f}" stroke="{HOT}" stroke-width="2.5" stroke-dasharray="4 6"/><circle cx="{mx:.0f}" cy="{my:.0f}" r="5" fill="{HOT}"/><circle cx="{sx:.0f}" cy="{sy:.0f}" r="6" fill="{HOT}"/><circle class="al" cx="{sx:.0f}" cy="{sy:.0f}" r="26" fill="none" stroke="{HOT}" stroke-width="3"/>', '.al{transform-box:fill-box;transform-origin:center;animation:al 1.4s ease-out infinite}@keyframes al{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.5);opacity:0}}', 'Door and window sensor: an STM32 alarm with buzzer, LED and LCD.')
     return o
+
+def activity():
+    """One building per active day of the last year; height is the number of contributions."""
+    from datetime import date, timedelta
+    a = json.load(open(here / 'activity.json')); days = {k: int(v) for k, v in (x.split(':') for x in a['days'].split())}
+    end = date.fromisoformat(a['end']); start = end - timedelta(364); start -= timedelta((start.weekday()+1) % 7)
+    P = cam(-11, 33, 62, 985, 440, 292); pts = []; floor = []; top = max(days.values()); lab = ''; seen = set()
+    d = start
+    while d <= end:
+        n = (d-start).days; x, y = n//7 - 26, 3 - n % 7; c = days.get(str(d), 0)
+        if c: pts += box(x, y, 0, .72, .72, .5 + 7.5*c/top, .24)
+        else: floor += [(x+i, y+j, 0) for i in (-.22, .22) for j in (-.22, .22)]
+        if d.day <= 7 and d.weekday() == 6 and d.month not in seen and d.month % 2 == 1:
+            seen.add(d.month); X, Y, _ = P(x, -4.6); lab += text(d.strftime('%b'), X, Y+14, 20, 400, SOFT, 'middle')
+        d += timedelta(1)
+    best = max(days, key=days.get); total = sum(days.values()); bd = date.fromisoformat(best)
+    o = ''; x = 36
+    for v, l in ((total, 'contributions in a year'), (len(days), 'active days'), (top, f'on my best day, {bd.day} {bd:%b}')):
+        o += text(str(v), x-3, 84, 64, 800, HOT) + text(l, x, 114, 21, 400, SOFT); x += max(text_w(str(v), 64, 800), text_w(l, 21, 400)) + 62
+    L = sorted(a['languages'].items(), key=lambda t: -t[1]); n = sum(v for _, v in L); x = 36; bar = ''
+    main, rest = L[:1], L[1:]
+    for i, (k, v) in enumerate(L):
+        w = 828*v/n; bar += f'<rect x="{x:.1f}" y="438" width="{w-4:.1f}" height="38" rx="5" fill="{HOT if i == 0 else ramp(1-i/len(L), .3, .62)}"/>'
+        nm = f'{k}, main language in {v} of {n} repos' if i == 0 else k
+        for s in (21, 19, 17, 15, 13):
+            if text_w(nm, s, 600) < w-6: bar += text(nm, x+(w-4)/2, 464, s, 600, '#06191f' if i == 0 else INK, 'middle'); break
+        x += w
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 504" role="img" aria-label="{total} contributions in the last year on {len(days)} active days, drawn as a city. Best day: {top}. Main languages by repository: {', '.join(f'{k} {v}' for k, v in L)}."><style>.sc{{animation:sc 9s linear infinite}}@keyframes sc{{0%,4%{{opacity:1}}60%,97%{{opacity:.75}}100%{{opacity:1}}}}{CALM}</style><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03141b"/><stop offset=".42" stop-color="#0b3640"/><stop offset=".75" stop-color="#06191f"/></linearGradient></defs><rect width="900" height="504" rx="16" fill="url(#s)"/>{cloud(pts, P, 8, 1.1, 2.4, floor, W=900)}{lab}{o}{bar}</svg>'''
 
 def result():
     """ATE from weights_validation_test: sequence 05 (tuning) and 08 (held out)."""
@@ -256,7 +321,10 @@ def button(label, fill, ink):
     w = text_w(label, 25, 800) + 52
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w*.8:.0f}" height="42" viewBox="0 0 {w:.0f} 52" role="img" aria-label="{label}"><rect width="{w:.0f}" height="52" rx="12" fill="{fill}"/>{text(label, w/2, 35, 25, 800, ink, "middle")}</svg>'
 
-out = {'hero': hero(), 'toolbox': chip(C), 'result': result(), 'route': route(), 'btn-email': button('Email me', HOT, '#06191f'), 'btn-linkedin': button('LinkedIn', '#1f6f7c', INK)}
+out = {'hero': hero(), 'toolbox': chip(C), 'result': result(), 'route': route(), 'activity': activity(), 'btn-email': button('Email me', HOT, '#06191f'), 'btn-linkedin': button('LinkedIn', '#1f6f7c', INK)}
 out |= {f'card-{k}': v for k, v in cards().items()}
-for k, v in out.items(): (here.parent / f'{k}.svg').write_text(v); print(k, len(v)//1024, 'KB')
+only = sys.argv[2:]
+for k, v in out.items():
+    if only and k not in only: continue
+    (here.parent / f'{k}.svg').write_text(v); print(k, len(v)//1024, 'KB')
 

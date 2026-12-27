@@ -1,52 +1,27 @@
-# GitHub Action for generating a contribution graph with a snake eating your contributions.
-name: Generate Snake
-permissions:
-  contents: write
-# Controls when the action will run.
+# Redraws the contribution city (assets/activity.svg) every Monday.
+name: Update activity
 on:
   schedule:
-      # every 12 hours
-    - cron: "0 */12 * * *"
-
-  # This command allows us to run the Action automatically from the Actions tab.
+    - cron: "17 5 * * 1"
   workflow_dispatch:
-  
-  # Also run on every push on the master branch
-  push:
-    branches:
-    - master
-
-# The sequence of runs in this workflow:
+permissions:
+  contents: write
 jobs:
-  # This workflow contains a single job called "build"
-  build:
-    # The type of runner that the job will run on
+  update:
     runs-on: ubuntu-latest
-
-    # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      - name: Clone repo
-        uses: actions/checkout@v3
-    
-      - name: Generate the snake files in './dist/'
-        uses: Platane/snk@v3
-        id: snake-gif
-        with:
-          github_user_name: ${{ github.repository_owner }}
-          outputs: |
-            dist/github-contribution-grid-snake.svg?color_snake=#d9683f&color_dots=#e3eef0,#7ad151,#22a884,#2a788e,#482475
-            dist/github-contribution-grid-snake-dark.svg?color_snake=#fde725&color_dots=#0e2e36,#355f8d,#2a788e,#22a884,#7ad151
-        env:
-           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Show build status
-        run: git status
-
-      - name: Push new files to the output branch
-        uses: crazy-max/ghaction-github-pages@v3.1.0
-        with:
-          target_branch: output
-          build_dir: dist
-          commit_message: Update snake animations
+      - uses: actions/checkout@v4
+      - name: Redraw
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          pip install --quiet fonttools brotli
+          (cd "$RUNNER_TEMP" && npm pack --silent @fontsource/overpass && tar xzf fontsource-overpass-*.tgz)
+          python3 assets/src/fetch_activity.py
+          python3 assets/src/build.py "$RUNNER_TEMP/package/files" activity
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/activity.svg assets/src/activity.json
+          git diff --cached --quiet || (git commit -m "Update activity" && git push)
